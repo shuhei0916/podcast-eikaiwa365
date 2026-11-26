@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# NHK audio / transcripts / generated scripts (copyrighted material: never commit)
+data/
+
+# Secrets
+.env
