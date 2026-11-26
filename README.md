@@ -34,7 +34,7 @@ uv run eikaiwa365 fetch "https://www.nhk.or.jp/radio/ondemand/detail.html?p=PMMJ
 
 続けて Claude Code に「prompts/restructure-week.md に従って data/weeks/<月曜のMMDD> を再構成して」と頼むと、7 日分の台本ができます（サブスクリプションの範囲内）。
 
-Claude API を使う場合（従量課金、1 週間分で 1 ドル前後の見込み）:
+Claude API を使う場合（従量課金、1 週間分で 1〜2 ドル程度の見込み）:
 
 ```sh
 uv sync --extra api
