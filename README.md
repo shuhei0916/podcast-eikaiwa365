@@ -19,7 +19,7 @@ MVP: 聴き逃し配信から 1 週間分（月〜金）を取得・文字起こ
 | 番組一覧 | らじる★らじる 聴き逃し API（`radio-api/app/v1/web/ondemand/series`） |
 | 音声取得 | ffmpeg（HLS → mp3） |
 | 文字起こし | faster-whisper（ローカル実行、`large-v3`） |
-| 台本の再構成 | Claude API（`claude-opus-5-5`、構造化出力 + ストリーミング + プロンプトキャッシュ） |
+| 台本の再構成 | Claude Code セッションが [prompts/restructure-week.md](prompts/restructure-week.md) に従って実行（追加課金なし）。任意で Claude API 版も可 |
 | 読み上げ（予定） | TTS（Google Cloud TTS / OpenAI TTS などを比較予定） |
 | 動画化・投稿（予定） | ffmpeg（静止画 + 字幕）/ YouTube Data API（限定公開） |
 
@@ -30,6 +30,14 @@ MVP: 聴き逃し配信から 1 週間分（月〜金）を取得・文字起こ
 ```sh
 uv sync --extra transcribe
 uv run eikaiwa365 fetch "https://www.nhk.or.jp/radio/ondemand/detail.html?p=PMMJ59J6N2_01"
+```
+
+続けて Claude Code に「prompts/restructure-week.md に従って data/weeks/<月曜のMMDD> を再構成して」と頼むと、7 日分の台本ができます（サブスクリプションの範囲内）。
+
+Claude API を使う場合（従量課金、1 週間分で 1 ドル前後の見込み）:
+
+```sh
+uv sync --extra api
 export ANTHROPIC_API_KEY=...
 uv run eikaiwa365 restructure data/weeks/<月曜のMMDD>
 ```

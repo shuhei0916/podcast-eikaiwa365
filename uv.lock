@@ -151,32 +151,38 @@ name = "eikaiwa365"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
-    { name = "anthropic" },
     { name = "httpx" },
     { name = "pydantic" },
 ]
 
 [package.optional-dependencies]
+api = [
+    { name = "anthropic" },
+]
 transcribe = [
     { name = "faster-whisper" },
 ]
 
 [package.dev-dependencies]
 dev = [
+    { name = "anthropic" },
     { name = "pytest" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "anthropic", specifier = ">=0.80" },
+    { name = "anthropic", marker = "extra == 'api'", specifier = ">=0.80" },
     { name = "faster-whisper", marker = "extra == 'transcribe'", specifier = ">=1.1" },
     { name = "httpx", specifier = ">=0.27" },
     { name = "pydantic", specifier = ">=2.7" },
 ]
-provides-extras = ["transcribe"]
+provides-extras = ["transcribe", "api"]
 
 [package.metadata.requires-dev]
-dev = [{ name = "pytest", specifier = ">=8" }]
+dev = [
+    { name = "anthropic", specifier = ">=0.80" },
+    { name = "pytest", specifier = ">=8" },
+]
 
 [[package]]
 name = "faster-whisper"

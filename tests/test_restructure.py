@@ -108,3 +108,13 @@ def test_restructure_produces_seven_scripts():
     # identical system prompt across calls so the transcripts are cached once
     systems = {c[1]["system"][0]["text"] for c in client.calls}
     assert len(systems) == 1
+
+
+def test_system_instructions_come_from_shared_prompt_file():
+    from pathlib import Path
+
+    from eikaiwa365.restructure import SYSTEM_INSTRUCTIONS
+
+    prompt = (Path(__file__).parents[1] / "prompts" / "restructure-week.md").read_text()
+    assert SYSTEM_INSTRUCTIONS in prompt
+    assert "[NARRATOR]" in SYSTEM_INSTRUCTIONS
