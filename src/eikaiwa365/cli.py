@@ -67,12 +67,13 @@ def main(argv: list[str] | None = None) -> None:
     f = sub.add_parser("fetch", help="1 週間分（月〜金）を取得して文字起こし")
     f.add_argument("url")
     f.add_argument("--model-size", default="large-v3")
+    f.add_argument("--device", default="auto", help="auto / cpu / cuda（CUDA 未導入なら cpu）")
     r = sub.add_parser("restructure", help="5 回分を 7 日分の台本に再構成")
     r.add_argument("week_dir", type=Path)
     args = parser.parse_args(argv)
 
     if args.command == "fetch":
-        print(fetch_week(args.url, model_size=args.model_size))
+        print(fetch_week(args.url, model_size=args.model_size, device=args.device))
     else:
         import anthropic
 

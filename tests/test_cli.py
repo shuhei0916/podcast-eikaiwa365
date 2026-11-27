@@ -56,6 +56,13 @@ def test_fetch_week_skips_existing_audio_and_transcripts(tmp_path, monkeypatch):
     cli.fetch_week("https://www.nhk.or.jp/radio/ondemand/detail.html?p=PMMJ59J6N2_01", tmp_path)
 
 
+def test_main_fetch_passes_model_size_and_device_to_whisper(monkeypatch):
+    calls = []
+    monkeypatch.setattr(cli, "fetch_week", lambda url, **kw: calls.append((url, kw)) or "out")
+    cli.main(["fetch", "https://x?p=A_01", "--model-size", "medium", "--device", "cpu"])
+    assert calls == [("https://x?p=A_01", {"model_size": "medium", "device": "cpu"})]
+
+
 def test_restructure_week_writes_plan_and_seven_scripts(tmp_path):
     week_dir = tmp_path / "1117"
     (week_dir / "transcripts").mkdir(parents=True)

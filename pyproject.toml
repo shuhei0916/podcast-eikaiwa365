@@ -10,7 +10,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-transcribe = ["faster-whisper>=1.1"]
+transcribe = [
+    "av>=11,<16",
+    "faster-whisper>=1.1",
+]
 api = ["anthropic>=0.80"]
 
 [project.scripts]
