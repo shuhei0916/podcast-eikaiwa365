@@ -7,10 +7,12 @@ so we fetch and decrypt the segments ourselves and hand ffmpeg a plain file.
 from __future__ import annotations
 
 import re
+import time
 from dataclasses import dataclass, field
 from typing import Callable
 from urllib.parse import urljoin
 
+import httpx
 from cryptography.hazmat.primitives import padding
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
@@ -57,6 +59,24 @@ def decrypt_segment(data: bytes, key: bytes, iv: bytes) -> bytes:
     padded = dec.update(data) + dec.finalize()
     unpadder = padding.PKCS7(128).unpadder()
     return unpadder.update(padded) + unpadder.finalize()
+
+
+def http_getter(client: httpx.Client, retries: int = 5, backoff: float = 1.0) -> Callable[[str], bytes]:
+    """GET via one keep-alive client, retrying transient network errors."""
+
+    def get(url: str) -> bytes:
+        for attempt in range(retries):
+            try:
+                response = client.get(url)
+                response.raise_for_status()
+                return response.content
+            except (httpx.TransportError, httpx.HTTPStatusError):
+                if attempt == retries - 1:
+                    raise
+                time.sleep(backoff * 2**attempt)
+        raise AssertionError("unreachable")
+
+    return get
 
 
 def fetch_stream(url: str, get: Callable[[str], bytes]) -> bytes:

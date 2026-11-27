@@ -54,6 +54,25 @@ def test_decrypt_segment_round_trips():
     assert decrypt_segment(_encrypt(b"ID3 audio bytes", iv), KEY, iv) == b"ID3 audio bytes"
 
 
+def test_http_getter_retries_transient_connection_errors():
+    import httpx
+
+    from eikaiwa365.hls import http_getter
+
+    attempts = []
+
+    def handler(request):
+        attempts.append(request.url)
+        if len(attempts) < 3:
+            raise httpx.ConnectError("tlsv1 alert internal error")
+        return httpx.Response(200, content=b"ok")
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        get = http_getter(client, retries=3, backoff=0)
+        assert get("https://x/seg.aac") == b"ok"
+    assert len(attempts) == 3
+
+
 def test_fetch_stream_follows_master_and_concatenates_decrypted_segments():
     files = {
         BASE + "index.m3u8": MASTER.encode(),
