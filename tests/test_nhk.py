@@ -72,6 +72,18 @@ def test_select_week_returns_latest_mon_to_fri_in_order():
     ]
 
 
+def test_select_week_accepts_oldest_first_listing():
+    # The live API lists the on-demand episodes oldest first.
+    oldest_first = list(reversed(parse_episodes(SAMPLE)))
+    assert [e.title for e in select_week(oldest_first)] == [
+        "Lesson 156",
+        "Lesson 157",
+        "Lesson 158",
+        "Lesson 159",
+        "Lesson 160",
+    ]
+
+
 def test_select_week_fails_when_week_incomplete():
     eps = parse_episodes({"episodes": SAMPLE["episodes"][1:]})
     with pytest.raises(ValueError):

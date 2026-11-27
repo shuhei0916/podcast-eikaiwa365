@@ -58,10 +58,14 @@ def parse_episodes(data: dict) -> list[Episode]:
 
 
 def select_week(episodes: list[Episode]) -> list[Episode]:
-    """Return the most recent Mon–Fri run (episodes are given newest first)."""
+    """Return the most recent Mon–Fri run, in broadcast order.
+
+    The listing may be newest first or oldest first (the live API is oldest first).
+    """
     target = list(reversed(WEEKDAYS))  # 金木水火月
-    for i in range(len(episodes) - 4):
-        window = episodes[i : i + 5]
-        if [e.weekday for e in window] == target:
-            return list(reversed(window))
+    for newest_first in (episodes, list(reversed(episodes))):
+        for i in range(len(newest_first) - 4):
+            window = newest_first[i : i + 5]
+            if [e.weekday for e in window] == target:
+                return list(reversed(window))
     raise ValueError("月〜金がそろった週が見つかりません")
