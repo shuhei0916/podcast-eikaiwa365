@@ -9,7 +9,7 @@ def test_ffmpeg_download_cmd_converts_hls_to_mono_16k_mp3():
     assert cmd[cmd.index("-i") + 1] == "https://x/index.m3u8"
     assert cmd[cmd.index("-ac") + 1] == "1"
     assert cmd[cmd.index("-ar") + 1] == "16000"
-    assert cmd[-1] == "data/audio/1117.mp3"
+    assert cmd[-1] == str(Path("data/audio/1117.mp3"))
     assert "-y" in cmd
 
 

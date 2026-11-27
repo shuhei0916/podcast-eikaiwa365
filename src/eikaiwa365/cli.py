@@ -33,7 +33,7 @@ def fetch_week(detail_url: str, data_dir: Path = DATA_DIR, **whisper) -> Path:
     (week_dir / "audio").mkdir(parents=True, exist_ok=True)
     (week_dir / "transcripts").mkdir(exist_ok=True)
     meta = [{**asdict(e), "slug": e.slug} for e in week]
-    (week_dir / "episodes.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
+    (week_dir / "episodes.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
 
     for ep in week:
         audio = week_dir / "audio" / f"{ep.slug}.mp3"
@@ -43,21 +43,21 @@ def fetch_week(detail_url: str, data_dir: Path = DATA_DIR, **whisper) -> Path:
             download(ep.stream_url, audio)
         if not text.exists():
             print(f"transcribe {ep.slug}")
-            text.write_text(transcribe(audio, **whisper))
+            text.write_text(transcribe(audio, **whisper), encoding="utf-8")
     return week_dir
 
 
 def restructure_week(week_dir: Path, client) -> Path:
-    meta = json.loads((week_dir / "episodes.json").read_text())
+    meta = json.loads((week_dir / "episodes.json").read_text(encoding="utf-8"))
     transcripts = [
-        (m["title"], (week_dir / "transcripts" / f"{m['slug']}.txt").read_text()) for m in meta
+        (m["title"], (week_dir / "transcripts" / f"{m['slug']}.txt").read_text(encoding="utf-8")) for m in meta
     ]
     plan, scripts = restructure(client, transcripts)
     out = week_dir / "scripts"
     out.mkdir(exist_ok=True)
-    (out / "plan.json").write_text(plan.model_dump_json(indent=1))
+    (out / "plan.json").write_text(plan.model_dump_json(indent=1), encoding="utf-8")
     for day, script in enumerate(scripts, start=1):
-        (out / f"day{day}.txt").write_text(script + "\n")
+        (out / f"day{day}.txt").write_text(script + "\n", encoding="utf-8")
     return out
 
 

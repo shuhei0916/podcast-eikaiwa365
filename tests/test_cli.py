@@ -22,9 +22,23 @@ def test_fetch_week_downloads_and_transcribes_each_episode(tmp_path, monkeypatch
 
     assert week_dir == tmp_path / "1117"
     assert len(downloaded) == 5
-    meta = json.loads((week_dir / "episodes.json").read_text())
+    meta = json.loads((week_dir / "episodes.json").read_text(encoding="utf-8"))
     assert [m["title"] for m in meta] == [f"Lesson {i}" for i in range(1, 6)]
-    assert (week_dir / "transcripts" / "1121.txt").read_text() == "text of 1121"
+    assert (week_dir / "transcripts" / "1121.txt").read_text(encoding="utf-8") == "text of 1121"
+
+
+def test_fetch_week_writes_japanese_as_utf8(tmp_path, monkeypatch):
+    week = [Episode("英会話 第1回", e.month, e.day, e.weekday, e.stream_url) for e in WEEK]
+    monkeypatch.setattr(cli, "fetch_series", lambda url: {})
+    monkeypatch.setattr(cli, "parse_episodes", lambda data: week)
+    monkeypatch.setattr(cli, "select_week", lambda eps: eps)
+    monkeypatch.setattr(cli, "download", lambda url, out: out)
+    monkeypatch.setattr(cli, "transcribe", lambda path, **kw: "こんにちは")
+
+    week_dir = cli.fetch_week("https://www.nhk.or.jp/radio/ondemand/detail.html?p=PMMJ59J6N2_01", tmp_path)
+
+    assert "英会話 第1回" in (week_dir / "episodes.json").read_bytes().decode("utf-8")
+    assert (week_dir / "transcripts" / "1121.txt").read_bytes().decode("utf-8") == "こんにちは"
 
 
 def test_fetch_week_skips_existing_audio_and_transcripts(tmp_path, monkeypatch):
@@ -54,7 +68,7 @@ def test_restructure_week_writes_plan_and_seven_scripts(tmp_path):
     cli.restructure_week(week_dir, client)
 
     assert "t 1121" in client.calls[0][1]["system"][0]["text"]
-    plan = json.loads((week_dir / "scripts" / "plan.json").read_text())
+    plan = json.loads((week_dir / "scripts" / "plan.json").read_text(encoding="utf-8"))
     assert len(plan["days"]) == 7
     assert sorted(p.name for p in (week_dir / "scripts").glob("day*.txt")) == [
         f"day{d}.txt" for d in range(1, 8)

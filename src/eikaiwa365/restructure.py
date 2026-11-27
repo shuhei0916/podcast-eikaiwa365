@@ -21,7 +21,7 @@ PROMPT_FILE = Path(__file__).resolve().parents[2] / "prompts" / "restructure-wee
 
 def _load_instructions() -> str:
     """The 台本の方針 section, shared with Claude Code sessions (no-API path)."""
-    text = PROMPT_FILE.read_text()
+    text = PROMPT_FILE.read_text(encoding="utf-8")
     body = text.split("## 台本の方針\n", 1)[1]
     return body.split("\n## ", 1)[0].strip() + "\n"
 

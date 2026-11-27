@@ -115,6 +115,6 @@ def test_system_instructions_come_from_shared_prompt_file():
 
     from eikaiwa365.restructure import SYSTEM_INSTRUCTIONS
 
-    prompt = (Path(__file__).parents[1] / "prompts" / "restructure-week.md").read_text()
+    prompt = (Path(__file__).parents[1] / "prompts" / "restructure-week.md").read_text(encoding="utf-8")
     assert SYSTEM_INSTRUCTIONS in prompt
     assert "[NARRATOR]" in SYSTEM_INSTRUCTIONS
