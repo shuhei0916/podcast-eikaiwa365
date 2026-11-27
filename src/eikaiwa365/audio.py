@@ -6,6 +6,10 @@ import subprocess
 from pathlib import Path
 from typing import Iterable, Protocol
 
+import httpx
+
+from .hls import fetch_stream
+
 
 class Segment(Protocol):
     start: float
@@ -22,9 +26,21 @@ def ffmpeg_download_cmd(stream_url: str, out: Path) -> list[str]:
     ]
 
 
+def _http_get(url: str) -> bytes:
+    response = httpx.get(url, timeout=30, headers={"User-Agent": "eikaiwa365"})
+    response.raise_for_status()
+    return response.content
+
+
 def download(stream_url: str, out: Path) -> Path:
+    """Fetch + decrypt the HLS stream ourselves, then let ffmpeg convert it."""
     out.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(ffmpeg_download_cmd(stream_url, out), check=True)
+    raw = out.with_suffix(".aac")
+    raw.write_bytes(fetch_stream(stream_url, _http_get))
+    try:
+        subprocess.run(ffmpeg_download_cmd(str(raw), out), check=True)
+    finally:
+        raw.unlink(missing_ok=True)
     return out
 
 

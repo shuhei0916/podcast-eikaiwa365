@@ -13,6 +13,25 @@ def test_ffmpeg_download_cmd_converts_hls_to_mono_16k_mp3():
     assert "-y" in cmd
 
 
+def test_download_decrypts_stream_then_converts_local_file(tmp_path, monkeypatch):
+    from eikaiwa365 import audio
+
+    monkeypatch.setattr(audio, "fetch_stream", lambda url, get: b"aac-bytes")
+    runs = []
+
+    def fake_run(cmd, check):
+        runs.append((cmd, Path(cmd[cmd.index("-i") + 1]).read_bytes()))
+
+    monkeypatch.setattr(audio.subprocess, "run", fake_run)
+
+    out = tmp_path / "audio" / "1123.mp3"
+    assert audio.download("https://x/index.m3u8", out) == out
+
+    ((cmd, raw_bytes),) = runs
+    assert raw_bytes == b"aac-bytes"
+    assert cmd[-1] == str(out)
+
+
 class Seg:
     def __init__(self, start, end, text):
         self.start, self.end, self.text = start, end, text
